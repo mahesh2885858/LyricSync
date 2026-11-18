@@ -12,8 +12,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -38,6 +40,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
@@ -186,8 +189,10 @@ fun TodoList(
                 }
             ) {
                 Row(
-                    modifier = modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
+                    modifier = modifier.fillMaxWidth().height(75.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+
 
                 ) {
                     if(todo.albumCover!==null){
@@ -195,11 +200,11 @@ fun TodoList(
                         AsyncImage(
                         model = todo.albumCover,
                         contentDescription = "Image album cover",
-                            modifier = Modifier.size(50.dp)
+                            modifier = Modifier.size(70.dp)
                         )
                     }
 
-                    Text(todo.name, modifier = modifier.padding(12.dp))
+                    Text(todo.name, modifier = modifier.padding(12.dp).weight(1f), overflow = TextOverflow.Ellipsis)
                     IconButton(
                         onClick = {
                             deleteTodo(todo.duration.toString())
