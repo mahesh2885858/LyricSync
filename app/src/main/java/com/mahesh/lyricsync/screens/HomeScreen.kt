@@ -7,7 +7,6 @@ import android.os.Build
 import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -37,7 +36,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
@@ -93,7 +91,7 @@ fun HomeScreen(
                 } ?: false
             } else {
                 permissionGiven.value = true
-                audioVM.loadAudiFiles(context)
+                audioVM.onInitialLoad(context)
             }
         }
 
@@ -105,7 +103,7 @@ fun HomeScreen(
         permissionGiven.value = result == PackageManager.PERMISSION_GRANTED
         if (permissionGiven.value) {
             Log.d("init", "Permission is given")
-            audioVM.loadAudiFiles(context)
+            audioVM.onInitialLoad(context)
         } else {
             Log.d("init", "Permission is not given")
             launcher.launch(permissionString)

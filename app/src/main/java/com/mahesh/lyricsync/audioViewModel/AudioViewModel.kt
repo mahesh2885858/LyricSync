@@ -23,6 +23,7 @@ import kotlinx.coroutines.withContext
 class AudioViewModel() : ViewModel() {
     private val _uiState = MutableStateFlow(AudioUiState())
     val uiState: StateFlow<AudioUiState> = _uiState.asStateFlow()
+    private var hasFetchedInitialData=false;
     fun onIntent(intent: AudioFileIntent) {
         when (intent) {
             is AudioFileIntent.SaveAudioFiles -> {
@@ -33,6 +34,14 @@ class AudioViewModel() : ViewModel() {
             }
         }
     }
+
+    fun onInitialLoad(context: Context){
+        if(!hasFetchedInitialData){
+            loadAudiFiles(context)
+            hasFetchedInitialData=true;
+        }
+    }
+
 
     fun loadAudiFiles(context: Context) {
         viewModelScope.launch {
