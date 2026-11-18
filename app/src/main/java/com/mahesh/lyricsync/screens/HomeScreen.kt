@@ -2,7 +2,6 @@ package com.mahesh.lyricsync.screens
 
 import android.Manifest
 import android.app.Activity
-import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
 import android.util.Log
@@ -13,7 +12,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -109,7 +107,6 @@ fun HomeScreen(
         } else {
             Log.d("init", "Permission is not given")
             launcher.launch(permissionString)
-            Log.d("init", "Can we show rational ${shouldShowRational.toString()}")
         }
     }
 
@@ -124,7 +121,6 @@ fun HomeScreen(
 
         Header(
             modifier = Modifier.padding(12.dp),
-            openModal = openModal,
             isLoading = audioFilesState.isLoading,
             refresh= { audioVM.loadAudiFiles(context) }
         )
@@ -142,7 +138,7 @@ fun HomeScreen(
 }
 
 @Composable
-fun Header(modifier: Modifier, openModal: MutableState<Boolean>,isLoading: Boolean=false,refresh:()->Unit) {
+fun Header(modifier: Modifier, isLoading: Boolean=false,refresh:()->Unit) {
     Row(
         modifier = modifier
             .fillMaxWidth()
