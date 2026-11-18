@@ -2,6 +2,7 @@ package com.mahesh.lyricsync.screens
 
 import android.Manifest
 import android.app.Activity
+import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
 import android.util.Log
@@ -63,7 +64,6 @@ fun HomeScreen(
     val openModal = remember { mutableStateOf(false) }
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val audioFilesState by audioVM.uiState.collectAsStateWithLifecycle()
-    val todos = uiState.remoteTodos
     val audioFiles = audioFilesState.audiFiles
     val addTodo = { title: String ->
 
@@ -82,7 +82,6 @@ fun HomeScreen(
         Manifest.permission.READ_EXTERNAL_STORAGE
     }
     val shouldShowRational = remember { mutableStateOf(false) }
-    val isLoading = remember { mutableStateOf(false) }
 
 
     val launcher =
@@ -125,7 +124,9 @@ fun HomeScreen(
 
         Header(
             modifier = Modifier.padding(12.dp),
-            openModal = openModal
+            openModal = openModal,
+            isLoading = audioFilesState.isLoading,
+            refresh= { audioVM.loadAudiFiles(context) }
         )
         if (audioFilesState.isLoading) {
             CircularProgressIndicator()
@@ -141,7 +142,7 @@ fun HomeScreen(
 }
 
 @Composable
-fun Header(modifier: Modifier, openModal: MutableState<Boolean>) {
+fun Header(modifier: Modifier, openModal: MutableState<Boolean>,isLoading: Boolean=false,refresh:()->Unit) {
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -158,10 +159,16 @@ fun Header(modifier: Modifier, openModal: MutableState<Boolean>) {
         Box(
 
         ) {
+            if(isLoading){
+                CircularProgressIndicator()
+
+            }else{
+
             Button(onClick = {
-                openModal.value = true
+                refresh()
             }) {
-                Text("Add todo")
+                Text("Refresh")
+            }
             }
         }
     }
