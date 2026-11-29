@@ -48,7 +48,7 @@ fun NavigationSetup() {
             Player(lyricViewModel, uuu.id, audioViewModel, navController)
         }
         composable(route = "/summary") {
-            Summary(audioFiles, uiState.syncedLyrics, uiState.songId ?: 1234546, navController)
+            Summary(audioFiles, uiState.syncedLyrics, uiState.songId ?: 1234546, navController,lyricViewModel.publishLyrics)
         }
     }
 }

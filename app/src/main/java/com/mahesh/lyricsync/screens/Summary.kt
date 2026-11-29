@@ -37,20 +37,16 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.mahesh.lyricsync.R
 import com.mahesh.lyricsync.audioViewModel.AudioFileModel
+import com.mahesh.lyricsync.lyricViewModel.LyricIntent
+import kotlinx.coroutines.Job
 
 @Composable
 fun Summary(
     audioFiles: List<AudioFileModel>, syncedLyrics: List<LyricItem>, id: Long,
-    navController: NavHostController
+    navController: NavHostController,
+    publishLyrics: () -> Job
 ) {
-    data class LyricObject(
-        val albumName: String,
-        val artistName: String,
-        val duration: Long,
-        val plainLyrics: String,
-        val trackName: String,
-        val syncLyrics: String
-    )
+
 
     val songFile = audioFiles.find { it -> it.id == id }
     var songTitle by remember { mutableStateOf(songFile?.name ?: "") }

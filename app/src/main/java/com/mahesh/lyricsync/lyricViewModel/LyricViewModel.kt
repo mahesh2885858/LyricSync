@@ -1,9 +1,15 @@
 package com.mahesh.lyricsync.lyricViewModel
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.mahesh.lyricsync.data.remote.LyricObject
+import com.mahesh.lyricsync.data.remote.RetroFitClient
 import com.mahesh.lyricsync.screens.LyricItem
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import okio.IOException
 import java.util.UUID
 
 class LyricViewModel() : ViewModel() {
@@ -50,6 +56,7 @@ class LyricViewModel() : ViewModel() {
                     syncedLyrics = _state.value.syncedLyrics.filterNot { it -> it.id == intent.id }
                 )
             }
+
             is LyricIntent.ClearState -> {
                 _state.value = _state.value.copy(
                     syncedLyrics = emptyList(),
@@ -74,7 +81,20 @@ class LyricViewModel() : ViewModel() {
     fun deleteSingleItem(id: UUID) {
         onIntent(LyricIntent.DeleteSingleItem(id))
     }
-    fun resetLyrics(){
+
+    fun resetLyrics() {
         onIntent(LyricIntent.ClearState)
+    }
+
+    val publishLyrics= {
+        viewModelScope.launch {
+            try {
+
+                val result =
+                    RetroFitClient.lrcLibApi.postLyrics(LyricObject("", "", 123456, "", "", ""))
+            } catch (e: IOException) {
+                Log.d("Mahesh-app", e.toString())
+            }
+        }
     }
 }
