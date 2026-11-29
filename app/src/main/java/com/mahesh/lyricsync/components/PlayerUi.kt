@@ -1,9 +1,7 @@
 package com.mahesh.lyricsync.components
 
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -25,6 +23,8 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -45,20 +45,26 @@ fun PlayerUI(
     isPlaying: Boolean
 ) {
     val transition = rememberInfiniteTransition(label = "circle animation")
-    val rotation = transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 360f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 5000, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart
-        ),
-        label = "rotation"
-    )
+    val rotation = remember { Animatable(0f) }
 
-    val onIconPress={
-        if(isPlaying){
+    LaunchedEffect(isPlaying) {
+        if (isPlaying) {
+            while (true) {
+                rotation.animateTo(
+                    targetValue = rotation.value + 360f,
+                    animationSpec = tween(
+                        durationMillis = 5_000,
+                        easing = LinearEasing
+                    )
+                )
+            }
+        }
+    }
+
+    val onIconPress = {
+        if (isPlaying) {
             player.pause()
-        }else{
+        } else {
             player.play()
         }
 
@@ -104,16 +110,38 @@ fun PlayerUI(
                         modifier = Modifier.basicMarquee()
                     )
                 }
-                Box(
-                    modifier = modifier.align(Alignment.CenterHorizontally),
+                Row(
+                    modifier = modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceAround
 
                     ) {
                     IconButton(
                         modifier = modifier.size(24.dp),
-                        onClick = {onIconPress()}
+                        onClick = { player.seekBack() }
+
                     ) {
                         Icon(
-                            painter = painterResource(if(isPlaying)R.drawable.ic_pause else R.drawable.ic_play_arrow),
+                            painter = painterResource( R.drawable.fast_rewind),
+                            contentDescription = "Play/pause"
+
+                        )
+                    }
+                    IconButton(
+                        modifier = modifier.size(24.dp),
+                        onClick = { onIconPress() }
+                    ) {
+                        Icon(
+                            painter = painterResource(if (isPlaying) R.drawable.ic_pause else R.drawable.ic_play_arrow),
+                            contentDescription = "Play/pause"
+
+                        )
+                    }
+                    IconButton(
+                        modifier = modifier.size(24.dp),
+                        onClick = { player.seekForward() }
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.fast_forward),
                             contentDescription = "Play/pause"
 
                         )

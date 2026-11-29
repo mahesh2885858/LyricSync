@@ -3,9 +3,13 @@ package com.mahesh.lyricsync.screens
 import android.content.ContentUris
 import android.provider.MediaStore
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
@@ -26,6 +30,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.MediaItem
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.navigation.NavController
 import com.mahesh.lyricsync.audioViewModel.AudioViewModel
 import com.mahesh.lyricsync.components.LyricItemUi
 import com.mahesh.lyricsync.components.ManualLyricsEditor
@@ -42,11 +47,11 @@ data class LyricItem(
 )
 
 @Composable
-fun Player(id: Long, audioViewModel: AudioViewModel) {
+fun Player(id: Long, audioViewModel: AudioViewModel, onBack: ()-> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val player = remember {
-        ExoPlayer.Builder(context).build()
+        ExoPlayer.Builder(context).setSeekForwardIncrementMs(5_000).setSeekBackIncrementMs(5_000).build()
     }
     val uiState = audioViewModel.uiState
     val audio = uiState.collectAsState().value.audiFiles.find { it.id == id }
@@ -55,6 +60,7 @@ fun Player(id: Long, audioViewModel: AudioViewModel) {
     val enterLyricsManually = remember { mutableStateOf(false) }
     val isPlaying = remember { mutableStateOf(false) }
     val clipboard = LocalClipboard.current
+    val navController = NavController(context)
 
     DisposableEffect(Unit) {
         onDispose {
@@ -125,7 +131,22 @@ fun Player(id: Long, audioViewModel: AudioViewModel) {
     Scaffold(
         bottomBar = {
             PlayerUI(Modifier, audio, player, isPlaying.value)
-        }
+        },
+        topBar = {
+            if (!enterLyricsManually.value) {
+
+                Row(modifier = Modifier.statusBarsPadding().padding(12.dp,0.dp).fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Button(onClick = {
+                        onBack()
+                    }) {
+                        Text("Back")
+                    }
+                    Button(onClick = {}) {
+                        Text("Next")
+                    }
+                }
+            }
+        },
     ) { innerPadding ->
         Column(
             modifier = Modifier

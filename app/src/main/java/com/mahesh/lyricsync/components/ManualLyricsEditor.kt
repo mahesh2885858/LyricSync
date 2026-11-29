@@ -40,7 +40,7 @@ fun ManualLyricsEditor(onClose: () -> Unit, updateLyrics: (List<LyricItem>) -> B
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(25.dp)
+            .padding(24.dp,0.dp)
             .imePadding()
             .background(color = Color.Transparent, shape = RoundedCornerShape(4.dp))
 

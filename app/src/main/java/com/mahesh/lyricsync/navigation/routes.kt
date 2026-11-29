@@ -1,6 +1,5 @@
 package com.mahesh.lyricsync.navigation
 
-import android.net.Uri
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
@@ -21,16 +20,9 @@ import kotlinx.serialization.Serializable
 data class PlayerScreen(val id: Long)
 
 @Composable
-fun NavigationSetup(viewModel: TodoViewModel){
+fun NavigationSetup(viewModel: TodoViewModel) {
     val navController = rememberNavController()
-//    val todos = remember {
-//
-//        mutableStateListOf(
-//            Todo("1", "learn kotlin", false),
-//            Todo("2", "learn compose", false),
-//        )
-//    }
-//    val viewModel: TodoViewModel = viewModel()
+
     val audioViewModel: AudioViewModel = viewModel()
     NavHost(
         navController = navController,
@@ -38,25 +30,29 @@ fun NavigationSetup(viewModel: TodoViewModel){
 
     ) {
         composable("todoList") {
-            HomeScreen (viewModel, audioViewModel,navController)
+            HomeScreen(viewModel, audioViewModel, navController)
 
         }
-        composable("todoDetails/{todoId}", arguments = listOf(
-            navArgument("todoId"){
+        composable(
+            "todoDetails/{todoId}", arguments = listOf(
+            navArgument("todoId") {
                 type = NavType.StringType
             }
-        )) { backStackEntry->
+        )) { backStackEntry ->
             val todoId = backStackEntry.arguments?.getString("todoId")
             TodoDetails(todoId)
 
         }
-        composable("player/{id}", arguments = listOf(
-            navArgument("id"){
-                type= NavType.LongType
+        composable(
+            "player/{id}", arguments = listOf(
+            navArgument("id") {
+                type = NavType.LongType
             }
-        )){ backstackEntry->
-            val uuu= backstackEntry.toRoute<PlayerScreen>()
-            Player(uuu.id,audioViewModel)
+        )) { backstackEntry ->
+            val uuu = backstackEntry.toRoute<PlayerScreen>()
+            Player(uuu.id, audioViewModel, onBack = {
+                navController.popBackStack()
+            })
         }
     }
 }
