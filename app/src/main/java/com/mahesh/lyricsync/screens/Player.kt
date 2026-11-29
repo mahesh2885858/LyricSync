@@ -128,6 +128,12 @@ fun Player(id: Long, audioViewModel: AudioViewModel, onBack: ()-> Unit) {
         }
     }
 
+    val enableNextBtn = lyrics.isNotEmpty()&&lyrics.all {it->it.timestamp>0  }
+
+    val deleteLyric={id:UUID->
+        lyrics.removeIf { it.id==id }
+    }
+
     Scaffold(
         bottomBar = {
             PlayerUI(Modifier, audio, player, isPlaying.value)
@@ -141,7 +147,9 @@ fun Player(id: Long, audioViewModel: AudioViewModel, onBack: ()-> Unit) {
                     }) {
                         Text("Back")
                     }
-                    Button(onClick = {}) {
+                    Button(onClick = {},
+                        enabled = enableNextBtn
+                        ) {
                         Text("Next")
                     }
                 }
@@ -163,7 +171,7 @@ fun Player(id: Long, audioViewModel: AudioViewModel, onBack: ()-> Unit) {
                     modifier = Modifier.padding(12.dp, 12.dp)
                 ) {
                     items(lyrics) { item ->
-                        LyricItemUi(item, getTimeStamp)
+                        LyricItemUi(item, getTimeStamp,deleteLyric)
                     }
                 }
             } else {
