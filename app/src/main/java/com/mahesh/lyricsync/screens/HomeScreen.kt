@@ -131,7 +131,7 @@ fun HomeScreen(
             Text("Something rendering here", color = Color.White)
         } else {
 
-            TodoList(modifier = Modifier, audioFiles, navController, deleteTodo)
+            AudioList(modifier = Modifier, audioFiles, navController, deleteTodo)
         }
         if (openModal.value) TodoModal(openModal, addTodo)
     }
@@ -171,7 +171,7 @@ fun Header(modifier: Modifier, isLoading: Boolean=false,refresh:()->Unit) {
 }
 
 @Composable
-fun TodoList(
+fun AudioList(
     modifier: Modifier,
     todos: List<AudioFileModel>,
     navController: NavHostController,
@@ -187,7 +187,7 @@ fun TodoList(
                 modifier = modifier.fillMaxWidth(),
                 onClick = {
                     Log.d("Todos: ", todo.name)
-                    navController.navigate("todoDetails/${todo.name}")
+                    navController.navigate("player/${todo.id}")
 
                 }
             ) {

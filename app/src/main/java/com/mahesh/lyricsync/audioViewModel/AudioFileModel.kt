@@ -7,5 +7,6 @@ data class AudioFileModel(
     val name: String,
     val artist: String,
     val duration: Long,
-    val albumCover: Uri?
+    val albumCover: Uri?,
+    val id:Long
 )

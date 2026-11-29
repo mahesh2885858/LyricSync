@@ -36,7 +36,6 @@ class AudioViewModel() : ViewModel() {
         }
     }
 
-
     fun loadAudiFiles(context: Context) {
         viewModelScope.launch {
             _uiState.update {
@@ -83,7 +82,7 @@ class AudioViewModel() : ViewModel() {
                             val artist = cursor.getString(artistCol)
                             val duration = cursor.getLong(durationCol)
                             val name = cursor.getString(displayNameCol)
-                            tempAudioFiles.add(AudioFileModel(uri, name, artist, duration,albumCover=albumUri))
+                            tempAudioFiles.add(AudioFileModel(uri, name, artist, duration,albumCover=albumUri,id))
                             count++
                         }
                         tempAudioFiles
