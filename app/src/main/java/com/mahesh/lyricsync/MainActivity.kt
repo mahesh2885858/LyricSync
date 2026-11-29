@@ -10,6 +10,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.mahesh.lyricsync.data.TodoDatabase
 import com.mahesh.lyricsync.data.TodoRepository
 import com.mahesh.lyricsync.data.remote.RetroFitClient
+import com.mahesh.lyricsync.lyricViewModel.LyricViewModel
 import com.mahesh.lyricsync.navigation.NavigationSetup
 import com.mahesh.lyricsync.ui.theme.LyricSyncTheme
 import com.mahesh.lyricsync.viewModel.TodoViewModel

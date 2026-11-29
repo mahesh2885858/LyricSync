@@ -3,7 +3,6 @@ package com.mahesh.lyricsync.screens
 import android.content.ContentUris
 import android.provider.MediaStore
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -30,11 +29,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.MediaItem
 import androidx.media3.exoplayer.ExoPlayer
-import androidx.navigation.NavController
+import androidx.navigation.NavHostController
 import com.mahesh.lyricsync.audioViewModel.AudioViewModel
 import com.mahesh.lyricsync.components.LyricItemUi
 import com.mahesh.lyricsync.components.ManualLyricsEditor
 import com.mahesh.lyricsync.components.PlayerUI
+import com.mahesh.lyricsync.lyricViewModel.LyricIntent
+import com.mahesh.lyricsync.lyricViewModel.LyricViewModel
 import kotlinx.coroutines.launch
 import java.util.UUID
 import androidx.media3.common.Player as MusicPlayer
@@ -47,11 +48,17 @@ data class LyricItem(
 )
 
 @Composable
-fun Player(id: Long, audioViewModel: AudioViewModel, onBack: ()-> Unit) {
+fun Player(
+    lyricViewModel: LyricViewModel,
+    id: Long,
+    audioViewModel: AudioViewModel,
+    navController: NavHostController,
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val player = remember {
-        ExoPlayer.Builder(context).setSeekForwardIncrementMs(5_000).setSeekBackIncrementMs(5_000).build()
+        ExoPlayer.Builder(context).setSeekForwardIncrementMs(5_000).setSeekBackIncrementMs(5_000)
+            .build()
     }
     val uiState = audioViewModel.uiState
     val audio = uiState.collectAsState().value.audiFiles.find { it.id == id }
@@ -60,7 +67,6 @@ fun Player(id: Long, audioViewModel: AudioViewModel, onBack: ()-> Unit) {
     val enterLyricsManually = remember { mutableStateOf(false) }
     val isPlaying = remember { mutableStateOf(false) }
     val clipboard = LocalClipboard.current
-    val navController = NavController(context)
 
     DisposableEffect(Unit) {
         onDispose {
@@ -114,6 +120,11 @@ fun Player(id: Long, audioViewModel: AudioViewModel, onBack: ()-> Unit) {
 
     }
 
+    val onClickNextBtn = {
+        lyricViewModel.onIntent(LyricIntent.saveSyncedLyrics(lyrics, id))
+        navController.navigate("/summary")
+    }
+
     suspend fun onClipboardPress() {
         val text = clipboard.getClipEntry()?.clipData?.getItemAt(0)?.text?.toString()
         if (text?.isNotBlank() == true) {
@@ -128,10 +139,11 @@ fun Player(id: Long, audioViewModel: AudioViewModel, onBack: ()-> Unit) {
         }
     }
 
-    val enableNextBtn = lyrics.isNotEmpty()&&lyrics.all {it->it.timestamp>0  }
+//    val enableNextBtn = lyrics.isNotEmpty() && lyrics.all { it -> it.timestamp > 0 }
+    val enableNextBtn = true
 
-    val deleteLyric={id:UUID->
-        lyrics.removeIf { it.id==id }
+    val deleteLyric = { id: UUID ->
+        lyrics.removeIf { it.id == id }
     }
 
     Scaffold(
@@ -141,15 +153,24 @@ fun Player(id: Long, audioViewModel: AudioViewModel, onBack: ()-> Unit) {
         topBar = {
             if (!enterLyricsManually.value) {
 
-                Row(modifier = Modifier.statusBarsPadding().padding(12.dp,0.dp).fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Row(
+                    modifier = Modifier
+                        .statusBarsPadding()
+                        .padding(12.dp, 0.dp)
+                        .fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
                     Button(onClick = {
-                        onBack()
+                        navController.popBackStack()
                     }) {
                         Text("Back")
                     }
-                    Button(onClick = {},
+                    Button(
+                        onClick = {
+                            onClickNextBtn()
+                        },
                         enabled = enableNextBtn
-                        ) {
+                    ) {
                         Text("Next")
                     }
                 }
@@ -171,7 +192,7 @@ fun Player(id: Long, audioViewModel: AudioViewModel, onBack: ()-> Unit) {
                     modifier = Modifier.padding(12.dp, 12.dp)
                 ) {
                     items(lyrics) { item ->
-                        LyricItemUi(item, getTimeStamp,deleteLyric)
+                        LyricItemUi(item, getTimeStamp, deleteLyric)
                     }
                 }
             } else {
