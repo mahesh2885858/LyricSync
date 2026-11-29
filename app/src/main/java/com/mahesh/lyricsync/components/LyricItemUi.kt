@@ -30,7 +30,7 @@ import java.util.UUID
 
 
 @Composable
-fun LyricItemUi(item: LyricItem, getTimeStamp: (UUID) -> Boolean, deleteLyric: (UUID) -> Boolean) {
+fun LyricItemUi(item: LyricItem, getTimeStamp: (UUID) -> Unit, deleteLyric: (UUID) -> Unit) {
     var expanded by remember { mutableStateOf(false) }
     Card(
         modifier = Modifier

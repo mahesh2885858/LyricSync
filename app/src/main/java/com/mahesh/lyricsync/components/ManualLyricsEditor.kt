@@ -23,7 +23,7 @@ import com.mahesh.lyricsync.screens.LyricItem
 import java.util.UUID
 
 @Composable
-fun ManualLyricsEditor(onClose: () -> Unit, updateLyrics: (List<LyricItem>) -> Boolean) {
+fun ManualLyricsEditor(onClose: () -> Unit, updateLyrics: (List<LyricItem>) -> Unit) {
     val lyrics = remember { mutableStateOf("") }
 
     val onDone = {

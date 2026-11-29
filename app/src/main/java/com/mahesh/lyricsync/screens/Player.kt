@@ -2,6 +2,7 @@ package com.mahesh.lyricsync.screens
 
 import android.content.ContentUris
 import android.provider.MediaStore
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -18,7 +19,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -34,7 +34,6 @@ import com.mahesh.lyricsync.audioViewModel.AudioViewModel
 import com.mahesh.lyricsync.components.LyricItemUi
 import com.mahesh.lyricsync.components.ManualLyricsEditor
 import com.mahesh.lyricsync.components.PlayerUI
-import com.mahesh.lyricsync.lyricViewModel.LyricIntent
 import com.mahesh.lyricsync.lyricViewModel.LyricViewModel
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -62,11 +61,17 @@ fun Player(
     }
     val uiState = audioViewModel.uiState
     val audio = uiState.collectAsState().value.audiFiles.find { it.id == id }
-    val lyrics = remember { mutableStateListOf<LyricItem>() }
-    val plainLyrics = remember { mutableStateOf("") }
+
+    val lyricsState = lyricViewModel.uiState.collectAsState().value
+    val lyrics = lyricsState.syncedLyrics
     val enterLyricsManually = remember { mutableStateOf(false) }
     val isPlaying = remember { mutableStateOf(false) }
     val clipboard = LocalClipboard.current
+
+    BackHandler {
+        lyricViewModel.resetLyrics()
+        navController.popBackStack()
+    }
 
     DisposableEffect(Unit) {
         onDispose {
@@ -94,34 +99,19 @@ fun Player(
     }
 
     val updateLyrics = { lyricsList: List<LyricItem> ->
-        lyrics.addAll(lyricsList)
+        lyricViewModel.saveLyrics(lyricsList)
 
-    }
-
-    fun toLrcTimestamp(milliseconds: Long): String {
-        val time = milliseconds.coerceAtLeast(0)
-        val minutes = time / 60_000
-        val seconds = (time % 60_000) / 1_000
-        val centiseconds = (time % 1_000) / 10
-
-        return "[%02d:%02d.%02d]".format(minutes, seconds, centiseconds)
     }
 
     val getTimeStamp = { id: UUID ->
         val currentPos = player.currentPosition
-        val updated = lyrics.map { it ->
-            if (id == it.id) it.copy(
-                timestamp = currentPos,
-                positionLabel = toLrcTimestamp(currentPos)
-            ) else it
-        }
-        lyrics.clear()
-        lyrics.addAll(updated)
+
+        lyricViewModel.updateTimeStamp(id, currentPos)
 
     }
 
     val onClickNextBtn = {
-        lyricViewModel.onIntent(LyricIntent.saveSyncedLyrics(lyrics, id))
+        lyricViewModel.saveSongId(id)
         navController.navigate("/summary")
     }
 
@@ -143,7 +133,7 @@ fun Player(
     val enableNextBtn = true
 
     val deleteLyric = { id: UUID ->
-        lyrics.removeIf { it.id == id }
+        lyricViewModel.deleteSingleItem(id)
     }
 
     Scaffold(

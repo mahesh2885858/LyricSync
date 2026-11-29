@@ -19,18 +19,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -49,29 +45,16 @@ import coil3.compose.AsyncImage
 import com.mahesh.lyricsync.R
 import com.mahesh.lyricsync.audioViewModel.AudioFileModel
 import com.mahesh.lyricsync.audioViewModel.AudioViewModel
-import com.mahesh.lyricsync.viewModel.TodoIntent
-import com.mahesh.lyricsync.viewModel.TodoViewModel
 
 
 @Composable
 fun HomeScreen(
-    viewModel: TodoViewModel,
     audioVM: AudioViewModel,
     navController: NavHostController
 ) {
-    val openModal = remember { mutableStateOf(false) }
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val audioFilesState by audioVM.uiState.collectAsStateWithLifecycle()
     val audioFiles = audioFilesState.audiFiles
-    val addTodo = { title: String ->
 
-        viewModel.onIntent(TodoIntent.AddTodo(title))
-    }
-
-    val deleteTodo = { id: String ->
-        viewModel.onIntent(TodoIntent.DeleteTodo(id))
-
-    }
     val permissionGiven = remember { mutableStateOf(false) }
     val context = LocalContext.current
     val permissionString = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -122,23 +105,19 @@ fun HomeScreen(
         Header(
             modifier = Modifier.padding(12.dp),
             isLoading = audioFilesState.isLoading,
-            refresh= { audioVM.loadAudiFiles(context) }
+            refresh = { audioVM.loadAudiFiles(context) }
         )
         if (audioFilesState.isLoading) {
             CircularProgressIndicator()
-        } else if (uiState.error != null) {
-
-            Text("Something rendering here", color = Color.White)
         } else {
 
-            AudioList(modifier = Modifier, audioFiles, navController, deleteTodo)
+            AudioList(modifier = Modifier, audioFiles, navController)
         }
-        if (openModal.value) TodoModal(openModal, addTodo)
     }
 }
 
 @Composable
-fun Header(modifier: Modifier, isLoading: Boolean=false,refresh:()->Unit) {
+fun Header(modifier: Modifier, isLoading: Boolean = false, refresh: () -> Unit) {
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -155,16 +134,16 @@ fun Header(modifier: Modifier, isLoading: Boolean=false,refresh:()->Unit) {
         Box(
 
         ) {
-            if(isLoading){
+            if (isLoading) {
                 CircularProgressIndicator()
 
-            }else{
+            } else {
 
-            Button(onClick = {
-                refresh()
-            }) {
-                Text("Refresh")
-            }
+                Button(onClick = {
+                    refresh()
+                }) {
+                    Text("Refresh")
+                }
             }
         }
     }
@@ -175,13 +154,12 @@ fun AudioList(
     modifier: Modifier,
     todos: List<AudioFileModel>,
     navController: NavHostController,
-    deleteTodo: (String) -> Unit
 ) {
     LazyColumn(
         modifier = modifier.padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        items(todos,{it.uri.toString()}) { todo ->
+        items(todos, { it.uri.toString() }) { todo ->
 
             Card(
                 modifier = modifier.fillMaxWidth(),
@@ -192,25 +170,32 @@ fun AudioList(
                 }
             ) {
                 Row(
-                    modifier = modifier.fillMaxWidth().height(75.dp),
+                    modifier = modifier
+                        .fillMaxWidth()
+                        .height(75.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
 
 
                 ) {
-                    if(todo.albumCover!==null){
+                    if (todo.albumCover !== null) {
 
                         AsyncImage(
-                        model = todo.albumCover,
-                        contentDescription = "Image album cover",
+                            model = todo.albumCover,
+                            contentDescription = "Image album cover",
                             modifier = Modifier.size(70.dp)
                         )
                     }
 
-                    Text(todo.name, modifier = modifier.padding(12.dp).weight(1f), overflow = TextOverflow.Ellipsis)
+                    Text(
+                        todo.name,
+                        modifier = modifier
+                            .padding(12.dp)
+                            .weight(1f),
+                        overflow = TextOverflow.Ellipsis
+                    )
                     IconButton(
                         onClick = {
-                            deleteTodo(todo.duration.toString())
 
                         }
                     ) {
@@ -224,40 +209,6 @@ fun AudioList(
             }
         }
     }
-}
-
-@Composable
-fun TodoModal(openModal: MutableState<Boolean>, addTodo: (String) -> Unit) {
-    val todoText = remember { mutableStateOf("") }
-    AlertDialog(
-
-        onDismissRequest = {
-            openModal.value = false
-        },
-        title = { Text(text = "Enter task") },
-        text = {
-            OutlinedTextField(
-                value = todoText.value,
-                placeholder = { Text("Enter todo name") },
-                onValueChange = { text: String ->
-                    todoText.value = text
-                },
-                singleLine = true
-            )
-
-        },
-        confirmButton = {
-            TextButton(onClick = {
-                addTodo(todoText.value)
-                openModal.value = false
-            }) { Text("Add Todo") }
-        },
-        dismissButton = {
-            TextButton(onClick = { openModal.value = false }) { Text("Cancel") }
-        },
-
-
-        )
 }
 
 
