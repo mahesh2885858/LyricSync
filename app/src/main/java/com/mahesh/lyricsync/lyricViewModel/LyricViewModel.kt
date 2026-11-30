@@ -3,14 +3,14 @@ package com.mahesh.lyricsync.lyricViewModel
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.mahesh.lyricsync.data.remote.LyricObject
-import com.mahesh.lyricsync.data.remote.RetroFitClient
 import com.mahesh.lyricsync.screens.LyricItem
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import okio.IOException
 import java.util.UUID
+import kotlin.time.Duration.Companion.milliseconds
 
 class LyricViewModel() : ViewModel() {
     private val _state = MutableStateFlow(LyricModel())
@@ -63,6 +63,12 @@ class LyricViewModel() : ViewModel() {
                     songId = null
                 )
             }
+
+            is LyricIntent.UpdateSyncStatus -> {
+                _state.value = _state.value.copy(
+                    syncStatus = intent.status
+                )
+            }
         }
     }
 
@@ -86,12 +92,16 @@ class LyricViewModel() : ViewModel() {
         onIntent(LyricIntent.ClearState)
     }
 
-    val publishLyrics= {
+    val publishLyrics = { id: Long ->
         viewModelScope.launch {
             try {
 
-                val result =
-                    RetroFitClient.lrcLibApi.postLyrics(LyricObject("", "", 123456, "", "", ""))
+//                val result =
+//                    RetroFitClient.lrcLibApi.postLyrics(LyricObject("", "", 123456, "", "", ""))
+                onIntent(LyricIntent.UpdateSyncStatus(id, Status.Loading))
+                delay(30_000.milliseconds)
+                onIntent(LyricIntent.UpdateSyncStatus(id, Status.Done))
+
             } catch (e: IOException) {
                 Log.d("Mahesh-app", e.toString())
             }

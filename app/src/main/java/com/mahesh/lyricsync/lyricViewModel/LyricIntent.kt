@@ -9,4 +9,6 @@ sealed interface LyricIntent {
     data class UpdateTimeStamp(val id: UUID, val timeStamp: Long) : LyricIntent
     data class DeleteSingleItem(val id: UUID) : LyricIntent
     data object ClearState : LyricIntent
+
+    data class UpdateSyncStatus(val id:Long,val status: Status): LyricIntent
 }
