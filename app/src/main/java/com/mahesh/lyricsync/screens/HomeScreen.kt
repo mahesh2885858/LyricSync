@@ -18,13 +18,16 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Button
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -99,12 +102,11 @@ fun HomeScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(color = Color.Black)
-            .padding(top = 12.dp)
+            .background(color = MaterialTheme.colorScheme.background)
     ) {
 
         Header(
-            modifier = Modifier.padding(12.dp),
+            modifier = Modifier,
             isLoading = audioFilesState.isLoading,
             refresh = { audioVM.loadAudiFiles(context) },
             navController
@@ -119,36 +121,68 @@ fun HomeScreen(
 }
 
 @Composable
-fun Header(modifier: Modifier, isLoading: Boolean = false, refresh: () -> Unit,navController: NavHostController) {
+fun Header(
+    modifier: Modifier,
+    isLoading: Boolean = false,
+    refresh: () -> Unit,
+    navController: NavHostController
+) {
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(top = 12.dp, start = 12.dp, end = 12.dp),
+            .statusBarsPadding()
+            .padding(12.dp, 0.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
 
         Box(
-            modifier=Modifier.clickable(onClick = {
+            modifier = Modifier.clickable(onClick = {
                 navController.navigate("jobs")
             })
         ) {
 
-            Text("Tasks ", color = Color.White)
+            Text("LyricSync ", color = Color.White)
         }
-        Box(
-
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
+
+
+            IconButton(
+                onClick = { navController.navigate("jobs") },
+
+                ) {
+                BadgedBox(
+                    badge = {
+                        Badge(containerColor = Color.Red),
+
+                    }
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.arrow_upload_progress),
+                        contentDescription = "Jobs que",
+                        tint = Color.White,
+
+
+                        )
+                }
+            }
             if (isLoading) {
                 CircularProgressIndicator()
 
             } else {
 
-                Button(onClick = {
-                    refresh()
-                }) {
-                    Text("Refresh")
+                IconButton(
+                    onClick = { refresh() }
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.refresh),
+                        contentDescription = "Refresh media",
+                        tint = Color.White
+                    )
                 }
+
             }
         }
     }
@@ -161,7 +195,7 @@ fun AudioList(
     navController: NavHostController,
 ) {
     LazyColumn(
-        modifier = modifier.padding(12.dp),
+        modifier = modifier.padding(12.dp, 0.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         items(todos, { it.uri.toString() }) { todo ->
