@@ -60,7 +60,7 @@ fun Summary(
 
                 ) {
                 Icon(
-                    painter = painterResource(R.drawable.chevron_forward),
+                    painter = painterResource(R.drawable.check),
                     contentDescription = "Save"
                 )
             }

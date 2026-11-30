@@ -69,8 +69,8 @@ fun Player(
     val clipboard = LocalClipboard.current
 
     BackHandler {
-        lyricViewModel.resetLyrics()
         navController.popBackStack()
+        lyricViewModel.resetLyrics()
     }
 
     DisposableEffect(Unit) {
@@ -152,6 +152,7 @@ fun Player(
                 ) {
                     Button(onClick = {
                         navController.popBackStack()
+                        lyricViewModel.resetLyrics()
                     }) {
                         Text("Back")
                     }
