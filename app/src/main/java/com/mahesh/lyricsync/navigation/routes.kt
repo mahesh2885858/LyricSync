@@ -10,8 +10,10 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import androidx.navigation.toRoute
 import com.mahesh.lyricsync.audioViewModel.AudioViewModel
+import com.mahesh.lyricsync.jobsViewModel.JobsViewModel
 import com.mahesh.lyricsync.lyricViewModel.LyricViewModel
 import com.mahesh.lyricsync.screens.HomeScreen
+import com.mahesh.lyricsync.screens.Jobs
 import com.mahesh.lyricsync.screens.Player
 import com.mahesh.lyricsync.screens.Summary
 import kotlinx.serialization.Serializable
@@ -26,8 +28,10 @@ fun NavigationSetup() {
 
     val audioViewModel: AudioViewModel = viewModel()
     val lyricViewModel: LyricViewModel = viewModel()
+    val jobsViewModel: JobsViewModel = viewModel()
     val uiState = lyricViewModel.uiState.collectAsState().value
     val audioFiles = audioViewModel.uiState.collectAsState().value.audiFiles
+    val jobsList = jobsViewModel.state.collectAsState().value.jobs
     NavHost(
         navController = navController,
         startDestination = "home"
@@ -47,8 +51,11 @@ fun NavigationSetup() {
             val uuu = backstackEntry.toRoute<PlayerScreen>()
             Player(lyricViewModel, uuu.id, audioViewModel, navController)
         }
-        composable(route = "/summary") {
-            Summary(audioFiles, uiState.syncedLyrics, uiState.songId ?: 1234546, navController,lyricViewModel.publishLyrics)
+        composable(route = "summary") {
+            Summary(audioFiles, uiState.syncedLyrics, uiState.songId ?: 1234546, navController,jobsViewModel::addJob)
+        }
+        composable(route="jobs"){
+            Jobs(jobsList)
         }
     }
 }

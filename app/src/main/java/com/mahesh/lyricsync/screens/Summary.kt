@@ -27,6 +27,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -37,14 +38,14 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.mahesh.lyricsync.R
 import com.mahesh.lyricsync.audioViewModel.AudioFileModel
-import com.mahesh.lyricsync.lyricViewModel.LyricIntent
-import kotlinx.coroutines.Job
+import com.mahesh.lyricsync.jobsViewModel.JobModel
+import com.mahesh.lyricsync.lyricViewModel.Status
 
 @Composable
 fun Summary(
     audioFiles: List<AudioFileModel>, syncedLyrics: List<LyricItem>, id: Long,
     navController: NavHostController,
-    publishLyrics: () -> Job
+    publishLyrics: (job: JobModel) -> Unit
 ) {
 
 
@@ -52,11 +53,29 @@ fun Summary(
     var songTitle by remember { mutableStateOf(songFile?.name ?: "") }
     var album by remember { mutableStateOf(songFile?.album ?: "") }
     var artist by remember { mutableStateOf(songFile?.artist ?: "") }
+    var duration by remember { mutableLongStateOf(songFile?.duration ?: 0) }
     var expandSyncedLyrics by remember { mutableStateOf(false) }
     Scaffold(
         floatingActionButton = {
             FloatingActionButton(
-                onClick = {},
+                onClick = {
+                    publishLyrics(
+                        JobModel(
+                            id = id,
+                            track = songTitle,
+                            album = album,
+                            artist = artist,
+                            syncedLyrics = syncedLyrics,
+                            duration = duration,
+                            status = Status.Loading,
+                            plainLyrics = syncedLyrics.joinToString("\n") { it -> it.text }
+                        ))
+                    navController.navigate("jobs") {
+                        popUpTo("home") {
+                            inclusive = false
+                        }
+                    }
+                },
 
                 ) {
                 Icon(
@@ -127,12 +146,12 @@ fun Summary(
                             contentDescription = "Expand/Collapse"
                         )
                     }
-                        AnimatedVisibility(
-                            visible = expandSyncedLyrics,
-                            modifier = Modifier.fillMaxWidth(),
-                            enter = expandVertically()+ fadeIn(),
-                            exit = shrinkVertically()+ fadeOut()
-                        ) {
+                    AnimatedVisibility(
+                        visible = expandSyncedLyrics,
+                        modifier = Modifier.fillMaxWidth(),
+                        enter = expandVertically() + fadeIn(),
+                        exit = shrinkVertically() + fadeOut()
+                    ) {
                         Column(
                             modifier = Modifier
                                 .fillMaxHeight()
@@ -144,7 +163,7 @@ fun Summary(
                         ) {
 
                             syncedLyrics.forEach {
-                                Text(it.positionLabel+" "+it.text)
+                                Text(it.positionLabel + " " + it.text)
                             }
                         }
                     }

@@ -8,6 +8,7 @@ import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -105,7 +106,8 @@ fun HomeScreen(
         Header(
             modifier = Modifier.padding(12.dp),
             isLoading = audioFilesState.isLoading,
-            refresh = { audioVM.loadAudiFiles(context) }
+            refresh = { audioVM.loadAudiFiles(context) },
+            navController
         )
         if (audioFilesState.isLoading) {
             CircularProgressIndicator()
@@ -117,7 +119,7 @@ fun HomeScreen(
 }
 
 @Composable
-fun Header(modifier: Modifier, isLoading: Boolean = false, refresh: () -> Unit) {
+fun Header(modifier: Modifier, isLoading: Boolean = false, refresh: () -> Unit,navController: NavHostController) {
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -127,6 +129,9 @@ fun Header(modifier: Modifier, isLoading: Boolean = false, refresh: () -> Unit) 
     ) {
 
         Box(
+            modifier=Modifier.clickable(onClick = {
+                navController.navigate("jobs")
+            })
         ) {
 
             Text("Tasks ", color = Color.White)

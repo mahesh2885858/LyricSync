@@ -112,7 +112,7 @@ fun Player(
 
     val onClickNextBtn = {
         lyricViewModel.saveSongId(id)
-        navController.navigate("/summary")
+        navController.navigate("summary")
     }
 
     suspend fun onClipboardPress() {
