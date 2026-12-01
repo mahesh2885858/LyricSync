@@ -40,16 +40,19 @@ import com.mahesh.lyricsync.R
 import com.mahesh.lyricsync.audioViewModel.AudioFileModel
 import com.mahesh.lyricsync.jobsViewModel.JobModel
 import com.mahesh.lyricsync.lyricViewModel.Status
+import kotlinx.coroutines.Job
 
 @Composable
 fun Summary(
     audioFiles: List<AudioFileModel>, syncedLyrics: List<LyricItem>, id: Long,
     navController: NavHostController,
-    publishLyrics: (job: JobModel) -> Unit
+    publishLyrics: (job: JobModel) -> Unit,
+    resetLyrics: () -> Unit,
+    openSnack: () -> Job
 ) {
 
 
-    val songFile = audioFiles.find { it -> it.id == id }
+    val songFile = audioFiles.find { it.id == id }
     var songTitle by remember { mutableStateOf(songFile?.name ?: "") }
     var album by remember { mutableStateOf(songFile?.album ?: "") }
     var artist by remember { mutableStateOf(songFile?.artist ?: "") }
@@ -68,12 +71,14 @@ fun Summary(
                             syncedLyrics = syncedLyrics,
                             duration = duration,
                             status = Status.Loading,
-                            plainLyrics = syncedLyrics.joinToString("\n") { it -> it.text }
+                            plainLyrics = syncedLyrics.joinToString("\n") { it.text }
                         ))
                     navController.navigate("jobs") {
                         popUpTo("home") {
                             inclusive = false
                         }
+                        resetLyrics()
+                        openSnack()
                     }
                 },
 
@@ -84,10 +89,11 @@ fun Summary(
                 )
             }
         },
-        floatingActionButtonPosition = FabPosition.End
+        floatingActionButtonPosition = FabPosition.End,
 
 
-    ) { innerPadding ->
+        ) { innerPadding ->
+
         Box(
             modifier = Modifier
                 .padding(innerPadding)
