@@ -1,9 +1,10 @@
 package com.mahesh.lyricsync.data.remote
 
 import retrofit2.http.Body
+import retrofit2.http.Header
 import retrofit2.http.POST
 
-data class LyricObject(
+data class PublishLyricsRequest(
     val albumName: String,
     val artistName: String,
     val duration: Long,
@@ -19,7 +20,7 @@ data class LrcLibChallenge(
 
 interface LrcLibApi {
     @POST("api/publish")
-    suspend fun postLyrics(@Body lyricObject: LyricObject): String
+    suspend fun postLyrics(@Header("X-Publish-Token") publishToken: String, @Body publishLyricsRequest: PublishLyricsRequest): String
 
     @POST("api/request-challenge")
     suspend fun requestChallenge(): LrcLibChallenge

@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Button
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -73,21 +74,23 @@ fun Player(
     val clipboard = LocalClipboard.current
     val currentPos = remember { mutableLongStateOf(0L) }
     val isActive = remember { mutableStateOf(false) }
-    var positionJob: Job?=null
+    var positionJob: Job? = null
+    val lazyListState = rememberLazyListState()
+    val errorLyricId =remember { mutableStateOf<UUID>(UUID.randomUUID()) }
 
-    fun startPositionUpdates(){
-        if(positionJob?.isActive==true) return
+    fun startPositionUpdates() {
+        if (positionJob?.isActive == true) return
         positionJob = scope.launch {
-            while (isActive.value){
+            while (isActive.value) {
                 currentPos.longValue = player.currentPosition
                 delay(250.milliseconds)
             }
         }
     }
 
-    fun stopPositionUpdates(){
+    fun stopPositionUpdates() {
         positionJob?.cancel()
-        positionJob=null
+        positionJob = null
     }
 
     BackHandler {
@@ -111,10 +114,10 @@ fun Player(
         player.addListener(object : MusicPlayer.Listener {
             override fun onIsPlayingChanged(isSongPlaying: Boolean) {
                 isPlaying.value = isSongPlaying
-                if(isSongPlaying){
+                if (isSongPlaying) {
                     startPositionUpdates()
                     isActive.value = true
-                }else{
+                } else {
                     stopPositionUpdates()
                     currentPos.longValue = player.currentPosition
                     isActive.value = false
@@ -141,9 +144,39 @@ fun Player(
 
     }
 
+    val findAndScrollToIndex = { id: UUID ->
+        val index = lyrics.indexOfFirst { it.id == id }
+        if (index >= 0) {
+            scope.launch {
+                lazyListState.animateScrollToItem(
+                    index
+                )
+            }
+        }
+
+    }
+
     val onClickNextBtn = {
-        lyricViewModel.saveSongId(id)
-        navController.navigate("summary")
+        var prev: Long = 0
+        var stop = false
+        for ((index, item) in lyrics.withIndex()) {
+            prev = if (index == 0) {
+                item.timestamp
+            } else if (prev < item.timestamp) {
+                item.timestamp
+            } else {
+                findAndScrollToIndex(item.id)
+                stop = true
+                errorLyricId.value = item.id
+
+                break
+            }
+
+        }
+        if (!stop) {
+            lyricViewModel.saveSongId(id)
+            navController.navigate("summary")
+        }
     }
 
     suspend fun onClipboardPress() {
@@ -160,8 +193,8 @@ fun Player(
         }
     }
 
-//    val enableNextBtn = lyrics.isNotEmpty() && lyrics.all { it -> it.timestamp > 0 }
-    val enableNextBtn = true
+    val enableNextBtn = lyrics.isNotEmpty()
+//    val enableNextBtn = true
 
     val deleteLyric = { id: UUID ->
         lyricViewModel.deleteSingleItem(id)
@@ -169,7 +202,7 @@ fun Player(
 
     Scaffold(
         bottomBar = {
-            PlayerUI(Modifier, audio, player, isPlaying.value,currentPos.longValue)
+            PlayerUI(Modifier, audio, player, isPlaying.value, currentPos.longValue)
         },
         topBar = {
             if (!enterLyricsManually.value) {
@@ -210,11 +243,13 @@ fun Player(
                 ManualLyricsEditor(closeManualEditor, updateLyrics)
             } else if (lyrics.isNotEmpty()) {
                 LazyColumn(
+
                     verticalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.padding(12.dp, 12.dp)
+                    modifier = Modifier.padding(12.dp, 12.dp),
+                    state = lazyListState
                 ) {
                     items(lyrics) { item ->
-                        LyricItemUi(item, getTimeStamp, deleteLyric)
+                        LyricItemUi(item, getTimeStamp, deleteLyric,errorLyricId==item.id)
                     }
                 }
             } else {

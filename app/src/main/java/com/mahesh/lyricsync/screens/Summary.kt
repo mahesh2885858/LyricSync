@@ -68,7 +68,7 @@ fun Summary(
                             track = songTitle,
                             album = album,
                             artist = artist,
-                            syncedLyrics = syncedLyrics,
+                            syncedLyrics = syncedLyrics.joinToString("\n") { "${it.positionLabel} ${it.text}" },
                             duration = duration,
                             status = Status.Loading,
                             plainLyrics = syncedLyrics.joinToString("\n") { it.text }

@@ -3,6 +3,7 @@ package com.mahesh.lyricsync.jobsViewModel
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.mahesh.lyricsync.data.remote.PublishLyricsRequest
 import com.mahesh.lyricsync.data.remote.RetroFitClient
 import com.mahesh.lyricsync.lyricViewModel.Status
 import kotlinx.coroutines.CancellationException
@@ -94,6 +95,14 @@ class JobsViewModel() : ViewModel() {
                 val challenge = RetroFitClient.lrcLibApi.requestChallenge()
                 val nonce = solveChallenge(challenge.prefix, challenge.target)
                 val publishToken = "${challenge.prefix}:${nonce}"
+                val id = RetroFitClient.lrcLibApi.postLyrics(publishToken, PublishLyricsRequest(
+                    trackName = job.track,
+                    duration = job.duration,
+                    plainLyrics = job.plainLyrics,
+                    syncLyrics = job.syncedLyrics,
+                    albumName = job.album,
+                    artistName = job.artist
+                ))
                 Log.d("Mahesh-app", "publishToken: $publishToken")
                 onIntent(JobsIntent.updateJob(job.id, Status.Success))
             } catch (e: CancellationException) {

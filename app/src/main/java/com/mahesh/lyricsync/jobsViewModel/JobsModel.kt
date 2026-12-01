@@ -11,7 +11,7 @@ data class JobModel(
     val album:String,
     val track:String,
     val duration:Long,
-    val syncedLyrics:List<LyricItem>,
+    val syncedLyrics: String,
     val plainLyrics:String
 )
 
