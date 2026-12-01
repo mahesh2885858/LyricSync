@@ -265,20 +265,23 @@ fun Header(
 @Composable
 fun AudioList(
     modifier: Modifier,
-    todos: List<AudioFileModel>,
+    audios: List<AudioFileModel>,
     navController: NavHostController,
 ) {
+    val removeExt ={fileName:String->
+        fileName.substringBeforeLast(".")
+    }
     LazyColumn(
         modifier = modifier.padding(12.dp, 0.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        items(todos, { it.uri.toString() }) { todo ->
+        items(audios, { it.uri.toString() }) { audio ->
 
             Card(
                 modifier = modifier.fillMaxWidth(),
                 onClick = {
-                    Log.d("Todos: ", todo.name)
-                    navController.navigate("player/${todo.id}")
+                    Log.d("Todos: ", audio.name)
+                    navController.navigate("player/${audio.id}")
 
                 }
             ) {
@@ -291,33 +294,23 @@ fun AudioList(
 
 
                 ) {
-                    if (todo.albumCover !== null) {
+                    if (audio.albumCover !== null) {
 
                         AsyncImage(
-                            model = todo.albumCover,
+                            model = audio.albumCover,
                             contentDescription = "Image album cover",
                             modifier = Modifier.size(70.dp)
                         )
                     }
 
                     Text(
-                        todo.name,
+                        removeExt(audio.name),
                         modifier = modifier
                             .padding(12.dp)
                             .weight(1f),
                         overflow = TextOverflow.Ellipsis
                     )
-                    IconButton(
-                        onClick = {
 
-                        }
-                    ) {
-                        Icon(
-                            painter = painterResource(id = R.drawable.ic_delete),
-                            contentDescription = "Delete todo",
-                            tint = Color.Red
-                        )
-                    }
                 }
             }
         }

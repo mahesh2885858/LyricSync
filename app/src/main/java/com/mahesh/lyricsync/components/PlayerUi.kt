@@ -123,7 +123,7 @@ fun PlayerUI(
             ) {
                 Box {
                     Text(
-                        audio?.name ?: "Something",
+                        (audio?.name ?: "Something").substringBeforeLast("."),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.basicMarquee()
