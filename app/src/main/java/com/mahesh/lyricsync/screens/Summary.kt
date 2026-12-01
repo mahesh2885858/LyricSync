@@ -53,7 +53,7 @@ fun Summary(
 
 
     val songFile = audioFiles.find { it.id == id }
-    var songTitle by remember { mutableStateOf(songFile?.name ?: "") }
+    var songTitle by remember { mutableStateOf(songFile?.name?.substringBeforeLast(".") ?: "") }
     var album by remember { mutableStateOf(songFile?.album ?: "") }
     var artist by remember { mutableStateOf(songFile?.artist ?: "") }
     var duration by remember { mutableLongStateOf(songFile?.duration ?: 0) }
