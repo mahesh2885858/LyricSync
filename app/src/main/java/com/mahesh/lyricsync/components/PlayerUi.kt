@@ -2,7 +2,6 @@ package com.mahesh.lyricsync.components
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
@@ -10,7 +9,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -32,6 +30,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.media3.exoplayer.ExoPlayer
 import coil3.compose.AsyncImage
 import com.mahesh.lyricsync.R
@@ -42,10 +41,23 @@ fun PlayerUI(
     modifier: Modifier,
     audio: AudioFileModel?,
     player: ExoPlayer,
-    isPlaying: Boolean
+    isPlaying: Boolean,
+    currentPos:Long
 ) {
-    val transition = rememberInfiniteTransition(label = "circle animation")
     val rotation = remember { Animatable(0f) }
+
+
+    val formatTimestampToLabel={timestamp:Long->
+        val totalSeconds=timestamp/1000
+        val minutes=totalSeconds/60
+        val remainingSeconds=totalSeconds%60
+        if(timestamp<=0){
+         "00:00"
+        }else{
+
+        "%02d:%02d".format(minutes,remainingSeconds)
+        }
+    }
 
     LaunchedEffect(isPlaying) {
         if (isPlaying) {
@@ -70,6 +82,7 @@ fun PlayerUI(
 
     }
 
+
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -82,10 +95,12 @@ fun PlayerUI(
             horizontalArrangement = Arrangement.spacedBy(12.dp)
 
         ) {
-            Box(
+            Column(
                 modifier = modifier
-                    .width(50.dp)
-                    .height(50.dp)
+                    .width(60.dp)
+                    .height(70.dp),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 if (audio !== null && audio.albumCover !== null) {
 
@@ -93,16 +108,20 @@ fun PlayerUI(
                         model = audio.albumCover,
                         contentDescription = "Image album cover",
                         modifier = modifier
-                            .fillMaxSize()
+                            .width(50.dp).height(50.dp)
                             .clip(CircleShape)
                             .graphicsLayer(rotationZ = rotation.value)
+                    )
+                    Text(
+                        text = "${formatTimestampToLabel(currentPos)}/${formatTimestampToLabel(player.duration)}",
+                        fontSize = 10.sp
                     )
                 }
             }
             Column(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Box() {
+                Box {
                     Text(
                         audio?.name ?: "Something",
                         maxLines = 1,

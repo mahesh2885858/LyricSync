@@ -98,7 +98,16 @@ fun HomeScreen(
 
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
 
+        val granted = ContextCompat.checkSelfPermission(
+            context,
+            permissionString
+        ) == PackageManager.PERMISSION_GRANTED
 
+        val wasGranted = permissionGiven.value
+        permissionGiven.value = granted
+        if (granted && !wasGranted) {
+            audioVM.onInitialLoad(context)
+        }
     }
 
     LaunchedEffect(Unit) {
@@ -216,10 +225,12 @@ fun Header(
                 BadgedBox(
                     badge = {
                         if (inProgressCount > 0) {
-                            Badge(containerColor = Color.Magenta, modifier = Modifier.graphicsLayer {
-                                scaleX = scale
-                                scaleY = scale
-                            })
+                            Badge(
+                                containerColor = Color.Magenta,
+                                modifier = Modifier.graphicsLayer {
+                                    scaleX = scale
+                                    scaleY = scale
+                                })
                         }
 
                     }

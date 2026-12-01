@@ -19,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -35,8 +36,11 @@ import com.mahesh.lyricsync.components.LyricItemUi
 import com.mahesh.lyricsync.components.ManualLyricsEditor
 import com.mahesh.lyricsync.components.PlayerUI
 import com.mahesh.lyricsync.lyricViewModel.LyricViewModel
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.UUID
+import kotlin.time.Duration.Companion.milliseconds
 import androidx.media3.common.Player as MusicPlayer
 
 data class LyricItem(
@@ -67,6 +71,24 @@ fun Player(
     val enterLyricsManually = remember { mutableStateOf(false) }
     val isPlaying = remember { mutableStateOf(false) }
     val clipboard = LocalClipboard.current
+    val currentPos = remember { mutableLongStateOf(0L) }
+    val isActive = remember { mutableStateOf(false) }
+    var positionJob: Job?=null
+
+    fun startPositionUpdates(){
+        if(positionJob?.isActive==true) return
+        positionJob = scope.launch {
+            while (isActive.value){
+                currentPos.longValue = player.currentPosition
+                delay(250.milliseconds)
+            }
+        }
+    }
+
+    fun stopPositionUpdates(){
+        positionJob?.cancel()
+        positionJob=null
+    }
 
     BackHandler {
         navController.popBackStack()
@@ -89,7 +111,16 @@ fun Player(
         player.addListener(object : MusicPlayer.Listener {
             override fun onIsPlayingChanged(isSongPlaying: Boolean) {
                 isPlaying.value = isSongPlaying
+                if(isSongPlaying){
+                    startPositionUpdates()
+                    isActive.value = true
+                }else{
+                    stopPositionUpdates()
+                    currentPos.longValue = player.currentPosition
+                    isActive.value = false
+                }
             }
+
 
         })
     }
@@ -138,7 +169,7 @@ fun Player(
 
     Scaffold(
         bottomBar = {
-            PlayerUI(Modifier, audio, player, isPlaying.value)
+            PlayerUI(Modifier, audio, player, isPlaying.value,currentPos.longValue)
         },
         topBar = {
             if (!enterLyricsManually.value) {
